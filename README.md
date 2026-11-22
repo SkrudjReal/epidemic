@@ -1,28 +1,28 @@
-# Эпидемик: Био-Войны
+# Epidemic: Bio-Wars
 
-`Эпидемик: Био-Войны` — игровая Telegram-система про вирусы, лаборатории, заражения, корпорации, питомцев, браки, события и донатные механики. Игровая логика работает в Python-приложении на aiogram, а отдельные фоновые/вспомогательные задачи вынесены в Go-сервис `buster/`.
+`Epidemic: Bio-Wars` is a Telegram game system about viruses, laboratories, infections, corporations, pets, marriages, events, and donation mechanics. Game logic runs in a Python application using aiogram, while separate background and utility tasks run in the Go service `buster/`.
 
-Telegram-канал игры: https://t.me/epidemic_news
+Game Telegram channel: https://t.me/epidemic_news
 
-## Требования
+## Requirements
 
 - Python 3.12
 - Poetry
 - Redis
-- MySQL или MariaDB
-- Go 1.20+ для опционального сервиса `buster`
+- MySQL or MariaDB
+- Go 1.20+ for the optional `buster` service
 
-## Конфигурация
+## Configuration
 
-Секреты и runtime-настройки читаются из локального файла `input`. Этот файл игнорируется Git и не должен попадать в репозиторий.
+Secrets and runtime settings are read from the local `input` file. This file is ignored by Git and must not be committed to the repository.
 
-Создайте его из шаблона:
+Create it from the template:
 
 ```bash
 cp input.example input
 ```
 
-Пример:
+Example:
 
 ```dotenv
 TOKEN=replace_with_telegram_bot_token
@@ -41,24 +41,24 @@ CHAT_LOGS=-777000
 CHAT_ADMINS=-777000
 ```
 
-Поля:
+Fields:
 
-- `TOKEN`: токен Telegram-бота из BotFather.
-- `ADMIN_ID`: ID администраторов Telegram через запятую.
-- `ADMIN_CHAT_ID`: ID админ-чата.
-- `BOT_ID`: Telegram ID бота.
-- `BOT_USERNAME`: username бота без `@`.
-- `ip`, `db`, `user`, `password`: настройки подключения к MySQL для Python-приложения.
-- `REDIS_IP`: хост Redis.
-- `CRYPTO_BOT_TOKEN`: токен CryptoBot, нужен только для крипто-платежей.
-- `GENAI_API_KEY`: ключ Google Generative AI, нужен только для GenAI-функций.
-- `CHAT_LOGS`, `CHAT_ADMINS`: ID чатов для логов и модерации.
+- `TOKEN`: Telegram bot token from BotFather.
+- `ADMIN_ID`: comma-separated Telegram administrator IDs.
+- `ADMIN_CHAT_ID`: administrator chat ID.
+- `BOT_ID`: the bot's Telegram ID.
+- `BOT_USERNAME`: the bot's username without `@`.
+- `ip`, `db`, `user`, `password`: MySQL connection settings for the Python application.
+- `REDIS_IP`: Redis host.
+- `CRYPTO_BOT_TOKEN`: CryptoBot token, required only for cryptocurrency payments.
+- `GENAI_API_KEY`: Google Generative AI key, required only for GenAI features.
+- `CHAT_LOGS`, `CHAT_ADMINS`: chat IDs for logging and moderation.
 
-## MySQL И Redis
+## MySQL and Redis
 
-Запустите Redis и MySQL локально, затем создайте базу и пользователя, которые указаны в `input`.
+Start Redis and MySQL locally, then create the database and user specified in `input`.
 
-Пример настройки MySQL:
+Example MySQL setup:
 
 ```sql
 CREATE DATABASE epidemic CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -67,45 +67,45 @@ GRANT ALL PRIVILEGES ON epidemic.* TO 'epic'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-Python-приложение само создаёт и обновляет свои таблицы при запуске через `core/utils/db_api/create_database.py`.
+The Python application automatically creates and updates its tables at startup through `core/utils/db_api/create_database.py`.
 
-## Установка Зависимостей Python
+## Installing Python Dependencies
 
 ```bash
 poetry install
 ```
 
-Если Poetry не установлен:
+If Poetry is not installed:
 
 ```bash
 python3 -m pip install --user pipx
 pipx install poetry
 ```
 
-## Запуск Бота
+## Starting the Bot
 
 ```bash
 poetry run python app.py
 ```
 
-Ожидаемый вывод при успешном запуске:
+Expected output after a successful startup:
 
 ```text
 Started succesfully!
 ```
 
-Бот работает через long polling и при старте сбрасывает накопленные pending updates.
+The bot uses long polling and drops accumulated pending updates at startup.
 
-## Запуск Buster
+## Starting Buster
 
-Go-сервис читает настройки MySQL из переменных окружения:
+The Go service reads MySQL settings from environment variables:
 
-- `MYSQL_HOST`, по умолчанию `localhost`
-- `MYSQL_USER`, по умолчанию `epidemic`
-- `MYSQL_PASSWORD`, без значения по умолчанию
-- `MYSQL_DATABASE`, по умолчанию `epidemic`
+- `MYSQL_HOST`, defaults to `localhost`
+- `MYSQL_USER`, defaults to `epidemic`
+- `MYSQL_PASSWORD`, no default value
+- `MYSQL_DATABASE`, defaults to `epidemic`
 
-Запуск:
+Start:
 
 ```bash
 cd buster
@@ -116,26 +116,26 @@ MYSQL_DATABASE=epidemic \
 go run .
 ```
 
-Сборка локального бинарника:
+Build a local binary:
 
 ```bash
 cd buster
 go build -o go_buster .
 ```
 
-`go_buster` игнорируется Git.
+`go_buster` is ignored by Git.
 
-## Полезные Проверки
+## Useful Checks
 
 ```bash
 python3 -m py_compile $(git ls-files '*.py')
 cd buster && go test ./...
 ```
 
-## Решение Частых Проблем
+## Troubleshooting
 
-- `File not found: input`: создайте `input` из `input.example`.
-- Ошибка подключения к MySQL: проверьте `ip`, `db`, `user` и `password` в `input`.
-- Ошибка подключения к Redis: проверьте `REDIS_IP` и что Redis слушает порт `6379`.
-- Не работают платежи: проверьте `CRYPTO_BOT_TOKEN`.
-- Не работают GenAI-функции: проверьте `GENAI_API_KEY`.
+- `File not found: input`: create `input` from `input.example`.
+- MySQL connection error: check `ip`, `db`, `user`, and `password` in `input`.
+- Redis connection error: check `REDIS_IP` and that Redis is listening on port `6379`.
+- Payments not working: check `CRYPTO_BOT_TOKEN`.
+- GenAI features not working: check `GENAI_API_KEY`.
